@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simple attendance dashboard for university professors">
+  <title>Attendly | Faculty Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section id="login-screen" class="screen login-screen">
+      <div class="login-copy">
+        <span class="eyebrow">FACULTY ATTENDANCE</span>
+        <h1>Take attendance<br><span>without the paperwork.</span></h1>
+        <p>View your daily teaching schedule, mark student presence, and keep every lecture record in one place.</p>
+        <div class="login-note"><span class="note-dot"></span> Works offline with built-in demo data</div>
+      </div>
+      <form id="login-form" class="login-card">
+        <div class="brand-mark">A</div>
+        <h2>Welcome back</h2>
+        <p class="muted">Sign in to your faculty account.</p>
+        <label for="teacher-id">Teacher ID</label>
+        <input id="teacher-id" name="teacherId" type="text" placeholder="e.g. teacher1" autocomplete="username" required>
+        <label for="teacher-password">Password</label>
+        <input id="teacher-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button class="primary-button" type="submit">Sign in <span aria-hidden="true">&#8594;</span></button>
+        <p class="demo-hint">Demo accounts: <strong>teacher1 / pass1</strong> through <strong>teacher6 / pass6</strong></p>
+      </form>
+    </section>
+
+    <section id="dashboard-screen" class="screen" hidden>
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark small">A</span><span>Attendly</span></div>
+        <div class="topbar-actions">
+          <div class="faculty-chip"><span class="avatar" id="teacher-avatar">TA</span><span id="teacher-name">Teacher A</span></div>
+          <button id="logout-button" class="icon-button" type="button" title="Sign out" aria-label="Sign out">&#8599;</button>
+        </div>
+      </header>
+      <div class="dashboard-content">
+        <div class="page-heading">
+          <div><span class="eyebrow">FACULTY DASHBOARD</span><h1>Good day, <span id="heading-teacher">Professor</span>.</h1></div>
+          <div class="date-block"><span id="current-date">Today</span><strong id="current-time">--:--</strong></div>
+        </div>
+        <div class="section-heading"><div><h2>Today's schedule</h2><p class="muted">Select a lecture to take attendance.</p></div><span id="schedule-count" class="count-pill">0 lectures</span></div>
+        <div id="schedule-list" class="schedule-list"></div>
+        <div id="no-schedule" class="empty-state" hidden><span class="empty-icon">&#10003;</span><h3>No lectures today</h3><p>Your schedule is clear. Enjoy the breathing room.</p></div>
+        <div class="dashboard-footer"><span class="status-dot"></span> Attendance stays open after a lecture ends.</div>
+      </div>
+    </section>
+
+    <section id="attendance-screen" class="screen" hidden>
+      <header class="topbar"><button id="attendance-back" class="back-button" type="button">&#8592; <span>Back to schedule</span></button><div class="brand"><span class="brand-mark small">A</span><span>Attendly</span></div><span class="topbar-spacer"></span></header>
+      <div class="content-narrow">
+        <div class="page-heading compact"><div><span class="eyebrow">MARK ATTENDANCE</span><h1 id="attendance-title">Section A</h1><p id="attendance-subtitle" class="muted">Lecture details</p></div><span class="lecture-badge">OPEN</span></div>
+        <form id="attendance-form">
+          <div class="attendance-toolbar"><div><strong id="student-count">0 students</strong><span class="muted"> &middot; Present by default</span></div><button id="select-all-button" class="text-button" type="button">Mark all absent</button></div>
+          <div id="student-list" class="student-list"></div>
+          <button class="primary-button full-width" type="submit">Submit attendance <span aria-hidden="true">&#8594;</span></button>
+        </form>
+      </div>
+    </section>
+
+    <section id="summary-screen" class="screen" hidden>
+      <header class="topbar"><div class="brand"><span class="brand-mark small">A</span><span>Attendly</span></div><span class="topbar-spacer"></span></header>
+      <div class="content-narrow summary-content">
+        <div class="summary-success"><span>&#10003;</span> Attendance captured</div>
+        <div class="page-heading compact"><div><span class="eyebrow">LECTURE SUMMARY</span><h1>Nice work.</h1><p id="summary-details" class="muted">Attendance details</p></div></div>
+        <div class="summary-card"><div class="summary-number"><strong id="summary-fraction">0/0</strong><span>present</span></div><div class="summary-percent"><strong id="summary-percent">0%</strong><span>attendance</span></div><div class="progress-track"><span id="summary-progress"></span></div></div>
+        <div class="student-columns"><div><h3 class="list-title present-title"><span></span>Present <b id="present-count">0</b></h3><ul id="present-list" class="result-list"></ul></div><div><h3 class="list-title absent-title"><span></span>Absent <b id="absent-count">0</b></h3><ul id="absent-list" class="result-list"></ul></div></div>
+        <div class="action-row"><button id="excel-button" class="secondary-button" type="button"><span aria-hidden="true">&#8595;</span> Save as Excel</button><button id="server-button" class="primary-button" type="button">Save to server <span aria-hidden="true">&#8594;</span></button></div>
+        <button id="summary-dashboard-button" class="text-button centered-button" type="button">Return to dashboard</button>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
