@@ -1,15 +1,15 @@
 // CHANGE_ME: PASTE_YOUR_GOOGLE_CLIENT_ID_HERE
-const GOOGLE_CLIENT_ID = "805928556571-t0u9v8l3so0uutn6vbcfa6t86k3gp5bk.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "Enter_Your_google_client_ID_here";
 // CHANGE_ME: PASTE_YOUR_GOOGLE_API_KEY_HERE
-const GOOGLE_API_KEY = "AIzaSyB0Z-38h7w79AcmNlAz4Nl5r9qnGLO-RfE";
+const GOOGLE_API_KEY = "Enter_your_google_api_key_here";
 const GOOGLE_SCOPES = "openid email profile https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file";
 const ATTENDANCE_FILE_NAME = "Sigma_University_Attendance";
 // CHANGE_ME: MAP_OFFICIAL_GOOGLE_EMAILS_TO_EXISTING_TIMETABLE_IDS
 const GOOGLE_EMAIL_TO_SCHEDULE_ID = {
- "brijesh.sir@gmail.com": "teacher1",  // Prof. BP (Web Tech)
-  "jayminchavda.prof@gmail.com": "teacher2",       // Prof. JC (Basic Python)
-  "chandrika.prof@gmail.com": "teacher3",
-  "jaynimdarji75@gmail.com":"teacher4"        // Prof. CN (OAT & CF)
+ "Webtechproff@gmail.com": "teacher1",  // Prof. BP (Web Tech)
+  "pythonprof@gmail.com": "teacher2",       // Prof. JC (Basic Python)
+  "OATCFproff@gmail.com": "teacher3",
+  "mathsproff@gmail.com":"teacher4"        // Prof. CN (OAT & CF)
 };
 
 const rosters = {
