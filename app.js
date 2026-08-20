@@ -2,7 +2,7 @@ const SCRIPT_URL = "YOUR_GOOGLE_SCRIPT_URL_HERE";
 
 const teachers = [
   { id: "teacher1", password: "pass1", name: "Prof. BP (Web Tech)" },
-  { id: "teacher2", password: "pass2", name: "Prof. JC (C Programming)" },
+  { id: "teacher2", password: "pass2", name: "Prof. JC (Basic Python)" },
   { id: "teacher3", password: "pass3", name: "Prof. CN (OAT & CF)" },
   { id: "teacher4", password: "pass4", name: "Prof. NO (Discrete Math)" },
   { id: "teacher5", password: "pass5", name: "Prof. KL (IDLF)" },

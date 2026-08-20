@@ -1,9 +1,11 @@
-# Project-A Sigma Student Attendance Webapp
+# Project-A Sigma university Student Attendance Webapp
 
 A simple, beginner-friendly attendance management web application for university teachers. **Project-A Sigma Student Attendance Webapp** helps professors sign in, view their daily timetable, record student attendance, review a lecture summary, download an Excel file, and optionally send attendance data to a Google Apps Script Web App.
 
 **Created by:** Jaynim Darji
 **Creator nickname:** Jayn1m
+**Team:**krishna gupta , Het Panchal.
+**Mentors:**Jaymin Chavda sir , Brijesh Parmar sir. 
 
 ## Features
 
