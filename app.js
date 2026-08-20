@@ -1,14 +1,16 @@
-const SCRIPT_URL = "YOUR_GOOGLE_SCRIPT_URL_HERE";
-
-const teachers = [
-  { id: "teacher1", password: "pass1", name: "Prof. BP (Web Tech)" },
-  { id: "teacher2", password: "pass2", name: "Prof. JC (Basic Python)" },
-  { id: "teacher3", password: "pass3", name: "Prof. CN (OAT & CF)" },
-  { id: "teacher4", password: "pass4", name: "Prof. NO (Discrete Math)" },
-  { id: "teacher5", password: "pass5", name: "Prof. KL (IDLF)" },
-  { id: "teacher6", password: "pass6", name: "Prof. VD (BCS)" },
-  { id: "teacher7", password: "pass7", name: "Prof. VIS (CI/CD)" }
-];
+// CHANGE_ME: PASTE_YOUR_GOOGLE_CLIENT_ID_HERE
+const GOOGLE_CLIENT_ID = "805928556571-t0u9v8l3so0uutn6vbcfa6t86k3gp5bk.apps.googleusercontent.com";
+// CHANGE_ME: PASTE_YOUR_GOOGLE_API_KEY_HERE
+const GOOGLE_API_KEY = "AIzaSyB0Z-38h7w79AcmNlAz4Nl5r9qnGLO-RfE";
+const GOOGLE_SCOPES = "openid email profile https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file";
+const ATTENDANCE_FILE_NAME = "Sigma_University_Attendance";
+// CHANGE_ME: MAP_OFFICIAL_GOOGLE_EMAILS_TO_EXISTING_TIMETABLE_IDS
+const GOOGLE_EMAIL_TO_SCHEDULE_ID = {
+ "brijesh.sir@gmail.com": "teacher1",  // Prof. BP (Web Tech)
+  "jayminchavda.prof@gmail.com": "teacher2",       // Prof. JC (Basic Python)
+  "chandrika.prof@gmail.com": "teacher3",
+  "jaynimdarji75@gmail.com":"teacher4"        // Prof. CN (OAT & CF)
+};
 
 const rosters = {
   A: [
@@ -204,7 +206,7 @@ const timetable = {
 };
 
 
-const state = { teacher: null, selectedLecture: null, attendance: [] };
+const state = { teacher: null, selectedLecture: null, attendance: [], accessToken: null, tokenClient: null };
 const screens = { login: document.querySelector("#login-screen"), dashboard: document.querySelector("#dashboard-screen"), attendance: document.querySelector("#attendance-screen"), summary: document.querySelector("#summary-screen") };
 const $ = (selector) => document.querySelector(selector);
 
@@ -219,6 +221,105 @@ function formatDate(date) {
 
 function getMinutes(date) { return date.getHours() * 60 + date.getMinutes(); }
 function timeToMinutes(time) { const [hours, minutes] = time.split(":").map(Number); return hours * 60 + minutes; }
+
+function setLoginError(message) { $("#login-error").textContent = message; }
+
+function initializeGoogleAuth() {
+  if (!window.google?.accounts?.oauth2) {
+    setLoginError("Google Sign-In could not load. Check your internet connection.");
+    return;
+  }
+  if (GOOGLE_CLIENT_ID.includes("PASTE_YOUR")) {
+    setLoginError("Administrator setup required: add the Google Client ID in app.js.");
+    return;
+  }
+  state.tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: GOOGLE_SCOPES,
+    callback: handleGoogleToken
+  });
+}
+
+async function handleGoogleToken(tokenResponse) {
+  if (tokenResponse.error) { setLoginError("Google authentication was not completed."); return; }
+  state.accessToken = tokenResponse.access_token;
+  try {
+    const profileResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${state.accessToken}` } });
+    if (!profileResponse.ok) throw new Error("Profile request failed");
+    const profile = await profileResponse.json();
+    const scheduleId = GOOGLE_EMAIL_TO_SCHEDULE_ID[profile.email];
+    if (!scheduleId) {
+      state.accessToken = null;
+      setLoginError("Your Google account is not registered as Sigma University faculty. Contact the administrator.");
+      return;
+    }
+    state.teacher = { id: scheduleId, email: profile.email, name: profile.name || profile.email };
+    updateTeacherIdentity();
+    setLoginError("");
+    showScreen("dashboard");
+    renderDashboard();
+  } catch (error) {
+    state.accessToken = null;
+    setLoginError("We could not load your Google profile. Check the OAuth configuration.");
+  }
+}
+
+function updateTeacherIdentity() {
+  const name = state.teacher.name;
+  $("#teacher-name").textContent = name;
+  $("#heading-teacher").textContent = name.split(" ")[0];
+  $("#teacher-avatar").textContent = name.split(" ").slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+}
+
+function requireGoogleSetup() {
+  if (!state.accessToken) { alert("Please sign in with Google before saving attendance."); showScreen("login"); return false; }
+  if (GOOGLE_API_KEY.includes("PASTE_YOUR")) { alert("Administrator setup required: add the Google API key in app.js."); return false; }
+  return true;
+}
+
+async function googleApiRequest(url, options = {}) {
+  const separator = url.includes("?") ? "&" : "?";
+  const response = await fetch(`${url}${separator}key=${encodeURIComponent(GOOGLE_API_KEY)}`, {
+    ...options,
+    headers: { Authorization: `Bearer ${state.accessToken}`, "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  if (!response.ok) {
+    let message = `Google API error ${response.status}`;
+    try { message = (await response.json()).error?.message || message; } catch (error) { }
+    throw new Error(message);
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+async function findOrCreateAttendanceSheet() {
+  const query = `name='${ATTENDANCE_FILE_NAME}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`;
+  const files = await googleApiRequest(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&spaces=drive&fields=files(id,name)`);
+  if (files.files.length) return files.files[0].id;
+  const created = await googleApiRequest("https://www.googleapis.com/drive/v3/files", {
+    method: "POST",
+    body: JSON.stringify({ name: ATTENDANCE_FILE_NAME, mimeType: "application/vnd.google-apps.spreadsheet" })
+  });
+  await googleApiRequest(`https://sheets.googleapis.com/v4/spreadsheets/${created.id}/values/Sheet1!A1:E1?valueInputOption=RAW`, {
+    method: "PUT",
+    body: JSON.stringify({ values: [["Date", "Time", "Subject/Class", "Student ID/Name", "Attendance Status"]] })
+  });
+  return created.id;
+}
+
+async function appendAttendanceToSheet(spreadsheetId) {
+  const now = new Date();
+  const rows = state.attendance.map((student) => [
+    now.toLocaleDateString(),
+    now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    `${state.selectedLecture.subject} | Section ${state.selectedLecture.section} | ${state.selectedLecture.lecture}`,
+    `${student.id} / ${student.name}`,
+    student.present ? "Present" : "Absent"
+  ]);
+  await googleApiRequest(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Sheet1!A:E:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
+    method: "POST",
+    body: JSON.stringify({ values: rows })
+  });
+}
 
 function renderDashboard() {
   const now = new Date();
@@ -287,42 +388,41 @@ function downloadExcel() {
 }
 
 async function saveToServer() {
-  if (SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") { alert("Add your Google Apps Script Web App URL to SCRIPT_URL in app.js before saving to the server."); return; }
+  if (!requireGoogleSetup()) return;
   const button = $("#server-button");
   button.disabled = true;
   button.textContent = "Saving...";
-  const payload = { date: new Date().toISOString(), teacher: state.teacher.name, teacherId: state.teacher.id, section: state.selectedLecture.section, lecture: state.selectedLecture.lecture, roster: state.attendance };
   try {
-    await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-    alert("Attendance saved to the server successfully.");
+    const spreadsheetId = await findOrCreateAttendanceSheet();
+    await appendAttendanceToSheet(spreadsheetId);
+    alert(`Attendance saved to your Google Sheet: ${ATTENDANCE_FILE_NAME}.`);
     showScreen("dashboard");
     renderDashboard();
   } catch (error) {
-    alert("Could not save attendance. Please check the Apps Script URL and try again.");
+    console.error("Google Sheets save failed:", error);
+    alert("Could not save attendance to Google Sheets. Check your Google Cloud API setup and permissions.");
   } finally {
     button.disabled = false;
     button.innerHTML = "Save to server <span aria-hidden=\"true\">&#8594;</span>";
   }
 }
 
-$("#login-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const teacher = teachers.find((item) => item.id === $("#teacher-id").value.trim() && item.password === $("#teacher-password").value);
-  if (!teacher) { $("#login-error").textContent = "Invalid Teacher ID or password."; return; }
-  state.teacher = teacher;
-  $("#login-error").textContent = "";
-  $("#teacher-name").textContent = teacher.name;
-  $("#heading-teacher").textContent = teacher.name.replace("Professor ", "");
-  $("#teacher-avatar").textContent = teacher.name.split(" ").map((part) => part[0]).join("");
-  showScreen("dashboard");
-  renderDashboard();
+$("#google-sign-in").addEventListener("click", () => {
+  if (!state.tokenClient) initializeGoogleAuth();
+  if (state.tokenClient) state.tokenClient.requestAccessToken({ prompt: state.accessToken ? "" : "consent" });
 });
 
-$("#logout-button").addEventListener("click", () => { state.teacher = null; $("#login-form").reset(); showScreen("login"); });
+$("#logout-button").addEventListener("click", () => {
+  if (state.accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(state.accessToken, () => {});
+  state.teacher = null;
+  state.accessToken = null;
+  showScreen("login");
+});
 $("#attendance-back").addEventListener("click", () => showScreen("dashboard"));
 $("#attendance-form").addEventListener("submit", submitAttendance);
 $("#select-all-button").addEventListener("click", () => { const boxes = [...document.querySelectorAll("#student-list input")]; const markAbsent = boxes.some((box) => box.checked); boxes.forEach((box) => { box.checked = !markAbsent; }); $("#select-all-button").textContent = markAbsent ? "Mark all present" : "Mark all absent"; });
 $("#excel-button").addEventListener("click", downloadExcel);
 $("#server-button").addEventListener("click", saveToServer);
 $("#summary-dashboard-button").addEventListener("click", () => { showScreen("dashboard"); renderDashboard(); });
+initializeGoogleAuth();
 setInterval(() => { if (!screens.dashboard.hidden && state.teacher) renderDashboard(); }, 30000);

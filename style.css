@@ -21,7 +21,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(217, 240, 10
 [hidden] { display: none !important; }
 .app-shell { min-height: 100vh; }
 .screen { min-height: 100vh; }
-.login-screen { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, 440px); align-items: center; gap: 10%; padding: 8vw 12%; background: radial-gradient(circle at 10% 10%, #2e406d 0, var(--navy-deep) 42%), var(--navy-deep); color: var(--white); }
+.login-screen { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, 440px); align-items: center; gap: 10%; padding: 8vw 12%; background: linear-gradient(rgba(16, 26, 53, .78), rgba(16, 26, 53, .92)), url("https://images.unsplash.com/photo-1564981797816-1043664bf78d?auto=format&fit=crop&w=2200&q=85") center / cover; color: var(--white); }
 .login-copy { max-width: 650px; }
 .eyebrow { display: block; color: var(--lime); font-size: .72rem; font-weight: 700; letter-spacing: .16em; }
 .login-copy h1 { margin: 22px 0; font: 600 clamp(2.8rem, 5vw, 5.2rem)/.98 "Space Grotesk", sans-serif; letter-spacing: 0; }
@@ -42,8 +42,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(217, 240, 10
 .primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 12px 20px; border: 0; border-radius: 2px; font-weight: 700; transition: transform .2s, background .2s; }
 .primary-button { color: var(--navy-deep); background: var(--lime); }
 .primary-button:hover { background: #e7fa8a; transform: translateY(-2px); }
-.login-card .primary-button { width: 100%; margin-top: 4px; }
-.demo-hint { margin: 24px 0 0; color: #8a94a5; font-size: .72rem; line-height: 1.5; }
+.google-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 50px; margin-top: 26px; border: 1px solid #cfd5df; border-radius: 2px; color: var(--ink); background: var(--white); font-weight: 700; transition: box-shadow .2s, transform .2s; }
+.google-button:hover { box-shadow: 0 8px 20px rgba(27,42,76,.12); transform: translateY(-2px); }
+.google-g { color: #4285f4; font: 700 1.25rem "Space Grotesk", sans-serif; }
+.auth-note { margin: 24px 0 0; color: #7d8797; font-size: .75rem; line-height: 1.6; }
 .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 76px; padding: 0 7%; border-bottom: 1px solid var(--line); background: var(--white); }
 .brand, .topbar-actions, .faculty-chip, .back-button { display: flex; align-items: center; }
 .brand { gap: 10px; font: 700 1.15rem "Space Grotesk", sans-serif; }
@@ -77,6 +79,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(217, 240, 10
 .empty-state h3 { margin: 0 0 8px; font: 600 1.2rem "Space Grotesk", sans-serif; }
 .empty-state p { margin: 0; font-size: .86rem; }
 .dashboard-footer { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--ink-soft); font-size: .75rem; }
+.site-footer { padding: 18px 7%; border-top: 1px solid var(--line); color: var(--ink-soft); background: var(--white); font-size: .72rem; line-height: 1.5; text-align: center; }
+.login-footer { position: absolute; right: 0; bottom: 0; left: 0; border-top-color: rgba(255,255,255,.16); color: #c1cadb; background: rgba(16,26,53,.45); }
 .content-narrow { max-width: 760px; margin: 0 auto; padding: 70px 32px 50px; }
 .back-button { gap: 9px; padding: 10px 0; border: 0; color: var(--ink-soft); background: transparent; font-size: .82rem; font-weight: 600; }
 .topbar-spacer { width: 90px; }
@@ -113,5 +117,5 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(217, 240, 10
 .secondary-button:hover { border-color: var(--navy); }
 .action-row .primary-button { flex: 1; }
 .centered-button { display: block; margin: 28px auto 0; }
-@media (max-width: 760px) { .login-screen { grid-template-columns: 1fr; gap: 42px; padding: 44px 24px; } .login-copy h1 { font-size: 3rem; } .login-note { margin-top: 24px; } .login-card { padding: 28px 24px; } .topbar { padding: 0 20px; } .topbar .brand { font-size: 0; } .dashboard-content, .content-narrow { padding: 48px 20px 32px; } .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 42px; } .date-block { justify-items: start; } .schedule-item { grid-template-columns: 1fr auto; gap: 12px; } .schedule-time { grid-column: 1 / -1; } .lecture-button { grid-column: 2; grid-row: 2; } .schedule-class { grid-column: 1; grid-row: 2; } .student-columns { gap: 22px; } }
+@media (max-width: 760px) { .login-screen { grid-template-columns: 1fr; gap: 42px; padding: 44px 24px; } .login-copy h1 { font-size: 3rem; } .login-note { margin-top: 24px; } .login-card { padding: 28px 24px; } .topbar { padding: 0 20px; } .topbar .brand { font-size: 0; } .dashboard-content, .content-narrow { padding: 48px 20px 32px; } .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 42px; } .date-block { justify-items: start; } .schedule-item { grid-template-columns: 1fr auto; gap: 12px; } .schedule-time { grid-column: 1 / -1; } .lecture-button { grid-column: 2; grid-row: 2; } .schedule-class { grid-column: 1; grid-row: 2; } .student-columns { gap: 22px; } .site-footer { padding: 16px 20px; } }
 @media (max-width: 480px) { .topbar-actions { gap: 12px; } .faculty-chip { max-width: 130px; } .faculty-chip > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .page-heading.compact { flex-direction: row; align-items: center; } .page-heading.compact h1 { font-size: 2rem; } .student-columns { grid-template-columns: 1fr; gap: 28px; } .action-row { flex-direction: column; } .topbar-spacer { width: 30px; } }

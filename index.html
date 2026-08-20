@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Simple attendance dashboard for university professors">
-  <title>Attendly | Faculty Attendance</title>
+  <meta name="description" content="Sigma University faculty attendance portal">
+  <title>Sigma University | Attendance Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -14,28 +14,25 @@
   <main class="app-shell">
     <section id="login-screen" class="screen login-screen">
       <div class="login-copy">
-        <span class="eyebrow">FACULTY ATTENDANCE</span>
+        <span class="eyebrow">SIGMA UNIVERSITY</span>
         <h1>Take attendance<br><span>without the paperwork.</span></h1>
-        <p>View your daily teaching schedule, mark student presence, and keep every lecture record in one place.</p>
-        <div class="login-note"><span class="note-dot"></span> Works offline with built-in demo data</div>
+        <p>One trusted portal for faculty schedules, student attendance, and secure Google Sheets records.</p>
+        <div class="login-note"><span class="note-dot"></span> Secure sign-in powered by Google Workspace</div>
       </div>
-      <form id="login-form" class="login-card">
-        <div class="brand-mark">A</div>
-        <h2>Welcome back</h2>
-        <p class="muted">Sign in to your faculty account.</p>
-        <label for="teacher-id">Teacher ID</label>
-        <input id="teacher-id" name="teacherId" type="text" placeholder="e.g. teacher1" autocomplete="username" required>
-        <label for="teacher-password">Password</label>
-        <input id="teacher-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      <div class="login-card">
+        <div class="brand-mark">&#931;</div>
+        <h2>Welcome, faculty</h2>
+        <p class="muted">Use your official Google account to continue.</p>
+        <button id="google-sign-in" class="google-button" type="button"><span class="google-g">G</span> Continue with Google</button>
         <p id="login-error" class="form-error" role="alert"></p>
-        <button class="primary-button" type="submit">Sign in <span aria-hidden="true">&#8594;</span></button>
-        <p class="demo-hint">Demo accounts: <strong>teacher1 / pass1</strong> through <strong>teacher6 / pass6</strong></p>
-      </form>
+        <p class="auth-note">Google securely manages your password, sign-in verification, and password resets. Sigma University Attendance Portal never stores your Google password.</p>
+      </div>
+      <footer class="site-footer login-footer">Sigma University Attendance Portal | Developed by Jayn1m, Dept. of Computer Applications, for Sigma University Faculty.</footer>
     </section>
 
     <section id="dashboard-screen" class="screen" hidden>
       <header class="topbar">
-        <div class="brand"><span class="brand-mark small">A</span><span>Attendly</span></div>
+        <div class="brand"><span class="brand-mark small">&#931;</span><span>Sigma University</span></div>
         <div class="topbar-actions">
           <div class="faculty-chip"><span class="avatar" id="teacher-avatar">TA</span><span id="teacher-name">Teacher A</span></div>
           <button id="logout-button" class="icon-button" type="button" title="Sign out" aria-label="Sign out">&#8599;</button>
@@ -51,10 +48,11 @@
         <div id="no-schedule" class="empty-state" hidden><span class="empty-icon">&#10003;</span><h3>No lectures today</h3><p>Your schedule is clear. Enjoy the breathing room.</p></div>
         <div class="dashboard-footer"><span class="status-dot"></span> Attendance stays open after a lecture ends.</div>
       </div>
+      <footer class="site-footer">Sigma University Attendance Portal | Developed by Jayn1m, Dept. of Computer Applications, for Sigma University Faculty.</footer>
     </section>
 
     <section id="attendance-screen" class="screen" hidden>
-      <header class="topbar"><button id="attendance-back" class="back-button" type="button">&#8592; <span>Back to schedule</span></button><div class="brand"><span class="brand-mark small">A</span><span>Attendly</span></div><span class="topbar-spacer"></span></header>
+      <header class="topbar"><button id="attendance-back" class="back-button" type="button">&#8592; <span>Back to schedule</span></button><div class="brand"><span class="brand-mark small">&#931;</span><span>Sigma University</span></div><span class="topbar-spacer"></span></header>
       <div class="content-narrow">
         <div class="page-heading compact"><div><span class="eyebrow">MARK ATTENDANCE</span><h1 id="attendance-title">Section A</h1><p id="attendance-subtitle" class="muted">Lecture details</p></div><span class="lecture-badge">OPEN</span></div>
         <form id="attendance-form">
@@ -63,10 +61,11 @@
           <button class="primary-button full-width" type="submit">Submit attendance <span aria-hidden="true">&#8594;</span></button>
         </form>
       </div>
+      <footer class="site-footer">Sigma University Attendance Portal | Developed by Jayn1m, Dept. of Computer Applications, for Sigma University Faculty.</footer>
     </section>
 
     <section id="summary-screen" class="screen" hidden>
-      <header class="topbar"><div class="brand"><span class="brand-mark small">A</span><span>Attendly</span></div><span class="topbar-spacer"></span></header>
+      <header class="topbar"><div class="brand"><span class="brand-mark small">&#931;</span><span>Sigma University</span></div><span class="topbar-spacer"></span></header>
       <div class="content-narrow summary-content">
         <div class="summary-success"><span>&#10003;</span> Attendance captured</div>
         <div class="page-heading compact"><div><span class="eyebrow">LECTURE SUMMARY</span><h1>Nice work.</h1><p id="summary-details" class="muted">Attendance details</p></div></div>
@@ -75,9 +74,11 @@
         <div class="action-row"><button id="excel-button" class="secondary-button" type="button"><span aria-hidden="true">&#8595;</span> Save as Excel</button><button id="server-button" class="primary-button" type="button">Save to server <span aria-hidden="true">&#8594;</span></button></div>
         <button id="summary-dashboard-button" class="text-button centered-button" type="button">Return to dashboard</button>
       </div>
+      <footer class="site-footer">Sigma University Attendance Portal | Developed by Jayn1m, Dept. of Computer Applications, for Sigma University Faculty.</footer>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client"></script>
   <script src="app.js"></script>
 </body>
 </html>
